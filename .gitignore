@@ -11,5 +11,6 @@ __pycache__/
 /data/sources/*.pdf
 /data/sources/*.html
 /data/sources/*.jpg
+/data/sources/*.xlsx
 /data/sources/uploads/
 *.care-profile.key

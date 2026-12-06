@@ -23,6 +23,16 @@
   "koddi-childcare-faq-overlap": "96fabc7bbe552df08299227f4d6cb9e987817b6de901f29e3e043cfcfa8cadcd",
   "mohw-residential-facility-apply": "c6047467cd2a232f24cc2d6b212394d1be667ff82cbbd592d4c620439dd04d55",
   "mohw-short-stay-fee-ceiling": "7b4a5a9b58d6111cf36ba91d7d5432474b2d4c9d4fb4d993ccfe0ff785d8646c",
+  "nhis-genetic-achondroplasia": "66a71a5ea75b857eff423dbb3c4ce5b1f24cb6fb1c626ee3a95916feee6621b1",
+  "nhis-genetic-cystic-fibrosis": "e89e21da7a71b3cb6fb241deaa38d398ce67a355526ce786b2991d2c5fd98105",
+  "nhis-genetic-de-lange": "7ac957da8861b82fa8954cdd546bc0a3bcc2ffc6b4307256cf61f6e31b08bc31",
+  "nhis-genetic-fabry": "b9063c4607595845428ea690dcdea670b1f2bd525c80cedc44f536207f0dcec5",
+  "nhis-genetic-fragile-x": "93cf2a5f17e8e8aa1497b452385a42791d9cb5c4cb61ed81c5dab3d5575039c1",
+  "nhis-genetic-huntington": "ebf760e99ce0868c6fdb0c49201948fb57391249121c870aead9859fa550cee6",
+  "nhis-genetic-marfan": "dc0fe2523a8cc91bc29d0cbed3ac58f4e7b5c465d1733de74984f8db5858a92f",
+  "nhis-genetic-overview": "a71eb9d8f86e61591aa58df6c3661c29c07ada9707b4bb21b73b765626f60c2b",
+  "nhis-genetic-reregistration": "388971fe6018242014164c2f164554aa0296b427fbbc2eca951696dde24dfd33",
+  "nhis-genetic-wilson": "a642bf2e24f691b4504e311baf43729810433ce15b89922aa1df7a7b7b08c894",
   "nhis-special-after-discharge": "00f4469cf7c6f863b61de360dca2ba0cdd4dc7682b7d3233680c31cb7ae0956d",
   "nhis-special-calendar": "9c15e5c18402254b12e9fcec6c6cd762cb451ab18ad7dd3a9c0e7245f28f9e3c",
   "nhis-special-inpatient": "9cbf978c2b53ba8f65495e1f96f3c0a6b1d9001b94709146ad4e10fcfcaef995",
@@ -42,5 +52,6 @@
   "nps-survivor-overlap": "e89e59d64920f4aa18b75e1be24e3acde128a1e8200be13565d70faf02966046",
   "nps-survivor-overview": "7a644954e2b8eec654c61de0cfd3eebbaf225c31c13965f4101891a26461d15a",
   "nps-survivor-priority": "fc53a129b93c5544142b5d047baf31749c9e73fe385a9297db6390da90fbf993",
-  "nps-survivor-remarriage": "a42d904f1879ecd28f3bf5d3d3948fcf4b7701baeb3c8a8e1eee0318282891ca"
+  "nps-survivor-remarriage": "a42d904f1879ecd28f3bf5d3d3948fcf4b7701baeb3c8a8e1eee0318282891ca",
+  "snuh-de-lange-names": "c43530d7c33a4411947b3cfa38f2cac9da8fc555ae54d1f044450e72de0fc1a9"
 }
