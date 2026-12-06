@@ -1,0 +1,2 @@
+-r requirements-ingest.txt
+cryptography>=45,<50
