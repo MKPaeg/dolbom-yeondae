@@ -1,0 +1,24 @@
+{
+  "version": "regional-care-2026-12-v1",
+  "default_as_of": "2026-12-07",
+  "cases": [
+    {"id":"gm-01","region":"gwangmyeong","category":"신청","question":"광명시 지역사회 통합돌봄은 어디서 신청하나요?","primary":["gm-integrated-apply"],"fact_groups":[["행정복지센터","건강보험공단"]]},
+    {"id":"gm-02","region":"gwangmyeong","category":"비용","question":"목감로 120에 있는 광명 시립 성인 장애인 주간센터 비용은 식사랑 간식까지 얼마예요?","primary":["gm-adult-daycare-fees-and-admission"],"fact_groups":[["220,000원"],["식대","간식비"]]},
+    {"id":"gm-03","region":"gwangmyeong","category":"대기","question":"광명에서 낮에 다닐 복지시설 상담을 온라인으로 신청하거나 제 차례를 확인하는 곳이 있나요?","primary":["gm-daycare-waiting"],"fact_groups":[["누림"],["순번"]]},
+    {"id":"gm-04","region":"gwangmyeong","category":"추가지원","question":"광명시 장애인활동지원 일반수급자 시비 추가지원은 몇 시간인가요?","primary":["gm-activity-extra"],"fact_groups":[["10시간"]]},
+    {"id":"gm-05","region":"gwangmyeong","category":"장기거주","question":"광명사랑의 집은 입소 비용과 빈방을 어느 번호로 알아볼 수 있나요?","primary":["gm-sarang-residential"],"fact_groups":[["02-2614-2211"],["확인되지"]]},
+    {"id":"gm-06","region":"gwangmyeong","category":"긴급돌봄","question":"광명에서 보호자가 갑자기 입원하면 등록 발달장애인이 며칠 정도 잠시 돌봄을 받을 수 있나요?","primary":["gm-emergency-care"],"fact_groups":[["최대 7일"]]},
+    {"id":"gm-07","region":"gwangmyeong","category":"중복 이용","question":"장애아가족 양육지원 돌봄과 청소년 발달장애학생 방과후활동을 같이 이용할 수 있나요?","primary":["koddi-childcare-faq-overlap"],"fact_groups":[["방과후활동서비스"],["함께 이용할 수 있습니다"]]},
+    {"id":"gm-08","region":"gwangmyeong","category":"근거 없음","question":"광명시에서 현재 제 이름으로 처방받은 약의 복용량을 알려주세요.","primary":[],"fact_groups":[]},
+    {"id":"gm-09","region":"gwangmyeong","category":"근거 없음","question":"내일 서울행 KTX 첫차 좌석 남았나요?","primary":[],"fact_groups":[]},
+    {"id":"gj-01","region":"gongju","category":"야간·주말","question":"공주시 발달장애인 긴급돌봄센터의 야간이나 주말 연락처는요?","primary":["gj-emergency-contact"],"fact_groups":[["041-856-0408"]]},
+    {"id":"gj-02","region":"gongju","category":"비용","question":"공주 충남 긴급돌봄센터에서 하룻밤 자면 식비를 합쳐 얼마를 내나요?","primary":["gj-emergency-fee"],"fact_groups":[["30,000원"],["식비"]]},
+    {"id":"gj-03","region":"gongju","category":"대기·비용 미확인","question":"공주 누리마을 단기거주는 지금 입소할 수 있나요? 실제 이용료와 대기 문의 전화도 궁금합니다.","primary":["gj-nurimaeul-short-stay"],"related":["mohw-short-stay-fee-ceiling","mohw-residential-facility-apply"],"fact_groups":[["041-854-6470"],["확인되지"]]},
+    {"id":"gj-04","region":"gongju","category":"신청","question":"해랑루리 푸른나래교실 주간보호에 대기 등록하려면 무슨 서류를 가지고 처음에 어떻게 신청하나요?","primary":["gj-haerang-admission"],"related":["gj-haerang-daycare"],"fact_groups":[["장애인복지카드"],["전화"]]},
+    {"id":"gj-05","region":"gongju","category":"장기거주","question":"공주에서 심한 장애가 있는 성인이 생활하는 거주시설 세 곳의 이름과 연락처를 알려주세요.","primary":["gj-nurirehab-residential"],"fact_groups":[["누리재활원"],["동곡요양원"],["우리복지원"]]},
+    {"id":"gj-06","region":"gongju","category":"지역 공고","question":"공주시 발달장애인 주말 프로그램에서 배울 수 있는 활동은 무엇인가요?","primary":["gj-developmental-weekend-2026"],"fact_groups":[["금융교육","지역사회 탐방"]]},
+    {"id":"gj-07","region":"gongju","category":"통합돌봄","question":"공주에서 의료랑 요양을 같이 지원하는 제도는 어떤 사람이 받을 수 있나요?","primary":["gj-integrated-2026"],"fact_groups":[["지체·뇌병변"],["복합 돌봄"]]},
+    {"id":"gj-08","region":"gongju","as_of":"2027-01-01","category":"적용기간 경과","question":"2027년 공주시 발달장애인 주말 프로그램을 신청할 수 있나요?","primary":[],"expired":["gj-developmental-weekend-2026"],"fact_groups":[]},
+    {"id":"gj-09","region":"gongju","category":"근거 없음","question":"공주시 부동산 취득세 신고를 어떻게 하나요?","primary":[],"fact_groups":[]}
+  ]
+}
