@@ -1,0 +1,48 @@
+{
+  "passages": [
+    {
+      "id": "mohw-integrated-care-apply",
+      "title": "최중증 발달장애인 통합돌봄서비스 신청",
+      "agency": "보건복지부",
+      "kind": "policy",
+      "url": "https://www.mohw.go.kr/menu.es?mid=a10710041400",
+      "locator": "신청장소 / 제출방법",
+      "region": "national",
+      "checked_on": "2026-12-06",
+      "reviewed": true,
+      "body": "최중증 발달장애인 통합돌봄서비스는 대상자의 주민등록상 주소지를 관할하는 읍·면·동 행정복지센터에 신청합니다. 방문, 우편 또는 팩스로 접수할 수 있습니다."
+    },
+    {
+      "id": "nps-survivors-claim",
+      "title": "유족연금 청구 장소",
+      "agency": "국민연금공단",
+      "kind": "policy",
+      "url": "https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0072M0.do?tab=tab2",
+      "locator": "유족연금 / 청구방법 / 청구장소",
+      "region": "national",
+      "checked_on": "2026-12-06",
+      "reviewed": true,
+      "body": "유족연금 청구는 국민연금공단 지사에서 할 수 있습니다. 주소지에 따라 청구할 지사가 제한되지는 않습니다."
+    },
+    {
+      "id": "nps-survivors-faq",
+      "title": "사망 시 납부한 국민연금 보험료는 어떻게 되나요?",
+      "agency": "국민연금공단",
+      "kind": "faq",
+      "url": "https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0103M0.do",
+      "locator": "사고·질병에 따른 사망 / 사망하게 되면 납부한 국민연금 보험료는 어떻게 되나요?",
+      "region": "national",
+      "checked_on": "2026-12-06",
+      "reviewed": true,
+      "body": "국민연금 가입 이력이 있는 사람이 사망하면 요건에 따라 유족연금, 반환일시금 또는 사망일시금이 지급될 수 있습니다. 유족연금은 사망자가 생계를 유지해 주던 유족 중 법정 요건과 순위를 충족하는 사람이 청구할 수 있습니다."
+    }
+  ],
+  "relations": [
+    {
+      "source": "nps-survivors-faq",
+      "target": "nps-survivors-claim",
+      "kind": "application",
+      "evidence": "국민연금공단 유족연금 안내 / 청구방법 / 청구장소"
+    }
+  ]
+}
