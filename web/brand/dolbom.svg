@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">돌봄연대</title>
+  <rect width="128" height="128" fill="#174d43"/>
+  <circle cx="64" cy="42" r="13" fill="#ffc581"/>
+  <path fill="#fff5df" d="M25 53c16 0 32 8 36 23v22C45 88 25 90 25 71z"/>
+  <path fill="#bed9a8" d="M103 53c-16 0-32 8-36 23v22c16-10 36-8 36-27z"/>
+</svg>

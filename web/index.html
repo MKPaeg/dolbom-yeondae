@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d43">
+  <meta name="apple-mobile-web-app-title" content="돌봄연대">
+  <title>돌봄연대 | 복지 정보 질의응답</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/brand/dolbom.svg" sizes="any" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main-content">본문으로 건너뛰기</a>
+  <aside id="sidebar" aria-label="서비스 메뉴">
+    <div class="rail-head">
+      <a class="brand" href="/"><img src="/brand/dolbom.svg" alt="" width="42" height="42">돌봄연대</a>
+      <button id="drawer-close" class="icon-button" type="button" aria-label="메뉴 닫기"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#close"></use></svg></button>
+    </div>
+    <nav class="rail-nav" aria-label="주 메뉴">
+      <a id="login-link" href="/#sign-in" hidden><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#mail"></use></svg>이메일 로그인</a>
+      <a id="user-link" href="/" hidden><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#search"></use></svg>복지 정보 검색</a>
+      <a id="history-link" href="/history" hidden><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#history"></use></svg>검색 기록</a>
+      <a id="settings-link" href="/settings" hidden><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#sliders"></use></svg>사용자 설정</a>
+      <a id="admin-link" href="/admin" hidden><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#library"></use></svg>관리자 화면</a>
+    </nav>
+    <div class="rail-footer" id="session-actions" hidden>
+      <button id="logout" type="button"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#logout"></use></svg>로그아웃</button>
+    </div>
+  </aside>
+  <div id="drawer-shade" hidden></div>
+  <div id="app-area">
+    <header class="topbar">
+      <button id="menu-toggle" class="icon-button" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="메뉴 접기" title="메뉴 접기"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#panel"></use></svg></button>
+      <div class="breadcrumb"><a href="/">돌봄연대</a><span aria-hidden="true">/</span><strong id="current-page">복지 정보 검색</strong></div>
+      <a id="account" class="account" href="/settings" hidden><span class="avatar"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#user"></use></svg></span><span id="account-name"></span></a>
+    </header>
+  <main id="main-content" tabindex="-1">
+    <section id="search-intro" class="intro">
+      <div class="intro-copy">
+        <p class="section-name"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#pin"></use></svg>광명시 · 공주시</p>
+        <h1>우리 지역의<br><em>돌봄 길잡이</em></h1>
+        <p>장애인 돌봄시설과 복지서비스 신청 방법을<br class="wide-only"> 공식 자료에서 찾아보세요.</p>
+      </div>
+      <div class="landscape" aria-hidden="true"></div>
+    </section>
+    <p id="app-status" class="feedback" role="status"></p>
+    <section id="sign-in" class="panel" hidden>
+      <div class="login-copy">
+        <h2>이메일 로그인</h2>
+        <p class="source-detail">등록한 이메일로 받은 인증코드를 입력하면 돌봄 정보를 검색할 수 있습니다.</p>
+      </div>
+      <div class="login-fields">
+      <form id="email-form">
+        <label for="email">등록된 이메일</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required maxlength="254">
+        <button type="submit">인증코드 받기 <svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#arrow"></use></svg></button>
+      </form>
+      <form id="code-form" hidden>
+        <p id="code-destination"></p>
+        <label for="code">이메일 인증코드</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+          pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="6자리 숫자" required>
+        <div class="actions">
+          <button type="submit">인증하고 로그인</button>
+          <button id="resend" class="quiet" type="button">코드 다시 받기</button>
+          <button id="change-email" class="quiet" type="button">이메일 변경</button>
+        </div>
+      </form>
+      <p id="login-status" class="feedback" role="status"></p>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <form id="ask-form" class="panel">
+        <div class="form-title">
+          <label for="question" class="heading"><span class="heading-icon"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#search"></use></svg></span>무엇이 궁금하신가요?</label>
+          <div class="region">
+            <label for="region">검색 지역</label>
+            <select id="region" name="region">
+              <option value="national">전국 공통</option>
+              <option value="gwangmyeong">광명시</option>
+              <option value="gongju">공주시</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="question" name="question" rows="3" maxlength="500" required
+          placeholder="예: 우리 지역의 통합돌봄은 어디에서 신청하나요?"></textarea>
+        <div class="actions">
+          <button type="submit">공식 자료에서 찾기 <svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#arrow"></use></svg></button>
+        </div>
+        <p id="ask-status" class="feedback" role="status"></p>
+        <p id="preference-status" class="feedback" role="status"></p>
+      </form>
+      <section class="question-examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">질문 예시</h2>
+        <div class="example-grid">
+          <button type="button" class="example" id="example" data-question="우리 지역에 있는 중증장애인 보호시설에 대해서 조사해줘.">
+            <span class="example-icon"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#home"></use></svg></span><span><strong>우리 지역</strong>중증장애인 보호시설 찾기</span><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#corner"></use></svg>
+          </button>
+          <button type="button" class="example" data-region="gwangmyeong" data-question="광명시 지역사회 통합돌봄은 어디서 신청하나요?">
+            <span class="example-icon"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#book"></use></svg></span><span><strong>광명시</strong>통합돌봄 신청 방법</span><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#corner"></use></svg>
+          </button>
+          <button type="button" class="example" data-region="gongju" data-question="공주시 발달장애인 긴급돌봄센터의 야간이나 주말 연락처는요?">
+            <span class="example-icon"><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#phone"></use></svg></span><span><strong>공주시</strong>긴급돌봄 야간 문의</span><svg class="icon" aria-hidden="true"><use href="/brand/navigation.svg#corner"></use></svg>
+          </button>
+        </div>
+      </section>
+    </section>
+    <section id="history" aria-labelledby="history-heading" hidden>
+      <header class="page-heading"><h1 id="history-heading">내 검색 기록</h1>
+        <p>저장해 둔 질문과 답변, 당시의 공식 출처를 다시 확인하세요.</p>
+      </header>
+      <div class="panel">
+      <form id="history-filter">
+        <div class="source-metadata">
+          <label>질문 검색어 <input type="search" name="q" maxlength="500" placeholder="예: 주간보호시설"></label>
+          <label>시작일 <input type="date" name="from"></label>
+          <label>종료일 <input type="date" name="to"></label>
+        </div>
+        <p class="source-detail">날짜는 한국 시간 기준이며 시작일과 종료일을 모두 포함합니다.</p>
+        <div class="actions">
+          <button type="submit">기록 찾기</button>
+          <button id="history-clear" class="quiet" type="button">조건 지우기</button>
+        </div>
+      </form>
+      <p id="history-status" class="feedback" role="status"></p>
+      <p id="history-empty" role="status" hidden>저장된 검색 기록이 없습니다.</p>
+      <ul id="history-list"></ul>
+      <button id="history-more" class="quiet" type="button" hidden>이전 기록 더 보기</button>
+      </div>
+    </section>
+    <section id="results" class="panel results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading" tabindex="-1">검색 결과</h2>
+        <p id="history-result-context" class="source-detail" hidden></p>
+        <p id="general-criteria-note" class="source-detail" hidden>등록된 돌봄 정보까지 고려한 근거가 부족해, 질문에 해당하는 일반 기준을 안내합니다.</p>
+        <section id="ai-summary" class="ai-summary" aria-labelledby="ai-summary-heading" hidden>
+          <h3 id="ai-summary-heading">클라우드 AI 요약</h3>
+          <div id="ai-summary-text"></div>
+        </section>
+        <p id="result-message"></p>
+        <h3 id="evidence-heading" hidden>인용 근거</h3>
+        <div id="answer-list" class="cards"></div>
+        <div id="cloud-guidance" hidden>
+          <h3>공식 근거로 정리한 안내</h3>
+          <div id="cloud-guidance-list" class="cards"></div>
+        </div>
+        <div id="related" hidden>
+          <h3>함께 확인할 자료</h3>
+          <div id="related-list" class="cards"></div>
+        </div>
+        <dl id="result-summary" class="result-facts" aria-label="검색 정보"></dl>
+        <div id="result-history-actions" class="actions" hidden>
+          <button id="save-current-result" class="quiet" type="button">이 질문과 결과 저장</button>
+          <p id="result-history-status" class="source-detail" role="status"></p>
+          <a href="/history">검색 기록 보기</a>
+        </div>
+        <details id="result-details" class="result-details">
+          <summary>검색 환경과 처리 시간 상세</summary>
+          <dl id="result-details-list" class="result-facts"></dl>
+        </details>
+    </section>
+    <section id="user-settings-page" hidden>
+      <header class="page-heading"><h1>사용자 설정</h1><p>검색 기본값과 알림 수신처, 돌봄 대상 정보를 관리하세요.</p></header>
+      <section class="panel">
+        <h2>검색과 기록</h2>
+        <label id="external-model-option" class="confirm" hidden>
+          <input id="external-model-test" type="checkbox">
+          검색 결과에 클라우드 AI 요약 표시하기. 질문과 돌봄 대상 정보는 로컬에서 처리하고, 전송 승인된 공식 자료만 보냅니다.
+        </label>
+        <p id="settings-preference-status" class="feedback" role="status"></p>
+        <label class="confirm"><input id="history-enabled" type="checkbox" disabled> 검색 기록 자동 저장</label>
+        <p class="source-detail">질문·답변·출처·검색 시각을 저장합니다. 자동 저장을 끄면 이 계정의 검색 기록이 모두 삭제됩니다.</p>
+        <p id="settings-history-status" class="feedback" role="status"></p>
+      </section>
+      <section class="panel settings-section" aria-labelledby="memory-use-heading">
+        <h2 id="memory-use-heading">개인 메모리</h2>
+        <label class="confirm"><input id="use-search-memory" type="checkbox" disabled> 저장한 검색 기록을 후속 질문에 참고하기</label>
+        <p class="source-detail">최근 저장한 질문 20건과 답변의 출처 제목에서 생략된 주제를 찾습니다. 예를 들어 유족연금을 물어본 뒤 “그럼 어디서 신청해?”라고 이어갈 수 있습니다.</p>
+        <label class="confirm"><input id="use-care-profile" type="checkbox" disabled> 거주지역과 등록한 돌봄 대상 정보를 검색에 참고하기</label>
+        <p class="source-detail">지역·이용 조건을 물으면 거주지역이나 대상자의 나이·성별·등록한 장애 정보를 로컬 검색에 참고합니다. 검색 기록과 개인 정보는 클라우드에 보내지 않습니다.</p>
+        <p id="memory-use-status" class="feedback" role="status"></p>
+      </section>
+      <details id="personal-settings" class="panel">
+        <summary>기본 검색 지역 기억하기</summary>
+        <form id="memory-form">
+          <label for="memory-region">기본 검색 지역</label>
+          <select id="memory-region">
+            <option value="national">전국 공통</option>
+            <option value="gwangmyeong">광명시</option>
+            <option value="gongju">공주시</option>
+          </select>
+          <label class="confirm"><input id="memory-consent" type="checkbox" required>
+            선택한 지역을 다음 로그인에 적용하기 위해 계정에 저장합니다. 언제든 삭제할 수 있습니다.
+          </label>
+          <div class="actions">
+            <button type="submit">기본 지역 저장</button>
+            <button id="forget-memory" class="quiet" type="button" hidden>저장한 지역 삭제</button>
+          </div>
+          <p id="memory-status" class="feedback" role="status"></p>
+        </form>
+      </details>
+      <form id="contact-settings-form" class="panel settings-section">
+        <h2>거주지역과 알림 수신처</h2>
+        <div class="source-metadata">
+          <label>거주지역 <input id="settings-residence" name="residence" maxlength="100" placeholder="예: 경기도 광명시"></label>
+          <label>이메일 주소 목록 <textarea id="settings-emails" rows="3" placeholder="한 줄에 한 주소"></textarea></label>
+          <label>텔레그램 수신처 목록 <textarea id="settings-telegram" rows="3" placeholder="한 줄에 한 채팅 ID 또는 @사용자명"></textarea></label>
+        </div>
+        <p class="source-detail">알림에 사용할 수신처 목록을 저장합니다.</p>
+        <button type="submit">거주지역과 수신처 저장</button>
+        <p id="contact-settings-status" class="feedback" role="status"></p>
+      </form>
+      <section class="panel settings-section">
+        <h2>돌봄 대상자</h2>
+        <p>기본 돌봄 대상의 정보를 검색할 때 로컬 서버에서 참고합니다. 기본 대상을 따로 지정하기 전에는 가장 먼저 등록한 대상을 사용합니다.</p>
+        <ul id="care-profile-list"></ul>
+        <form id="care-profile-form">
+          <input id="care-profile-id" type="hidden">
+          <div class="source-metadata">
+            <label>별칭 <input name="name" maxlength="60" required></label>
+            <label>병명 또는 장애 관련 정보 <input name="diagnosis" maxlength="150"></label>
+            <label>만 나이 <input name="age" type="number" min="0" max="130"></label>
+            <label>성별 <select name="sex"><option value="">입력 안 함</option><option value="female">여성</option><option value="male">남성</option><option value="other">기타</option></select></label>
+            <label>대상자 거주지역 <input name="residence" maxlength="100" placeholder="예: 충청남도 공주시"></label>
+          </div>
+          <label class="confirm"><input id="care-profile-consent" type="checkbox" required> 저장 권한을 확인했으며, 돌봄 정보 검색에 참고할 목적으로 이 정보를 암호화해 계정에 보관하는 데 동의합니다.</label>
+          <div class="actions">
+            <button type="submit">돌봄 대상 저장</button>
+            <button id="new-care-profile" type="button" class="quiet">새 대상 입력</button>
+          </div>
+          <p id="care-profile-status" class="feedback" role="status"></p>
+        </form>
+      </section>
+    </section>
+    <section id="admin" hidden>
+        <header class="page-heading"><h1>검색 자료 관리</h1><p>답변 모델을 설정하고 공식 자료를 검토해 검색에 추가하세요.</p></header>
+        <section class="panel">
+        <form id="model-settings-form">
+          <h2>답변 모델 설정</h2>
+          <div class="source-metadata">
+            <label>답변 방식
+              <select name="profile" id="answer-model-profile">
+                <option value="evidence">공식 근거만 표시</option>
+                <option value="test">클라우드 AI 정리</option>
+                <option value="local">로컬 Ollama 모델</option>
+              </select>
+            </label>
+            <label id="ollama-model-field" hidden>Ollama 모델 이름 <input name="ollama" maxlength="120" placeholder="예: qwen3:8b"></label>
+          </div>
+          <p id="model-settings-detail" class="source-detail"></p>
+          <button type="submit">답변 모델 설정 저장</button>
+          <p id="model-settings-status" class="feedback" role="status"></p>
+        </form>
+        <div id="retrieval-option" class="region" hidden>
+          <label for="retrieval-mode">검색 방식 비교</label>
+          <select id="retrieval-mode">
+            <option value="hybrid">하이브리드 + 리랭킹</option>
+            <option value="keyword">키워드 검색</option>
+          </select>
+        </div>
+        <p id="admin-preference-status" class="feedback" role="status"></p>
+        </section>
+        <section class="panel">
+          <form id="answer-prompt-form">
+            <h2>공통 답변 시스템 프롬프트</h2>
+            <label for="answer-guidance">답변 작성 지침</label>
+            <p id="answer-guidance-help" class="source-detail">모든 주제의 AI 답변에 적용됩니다. 답변의 구성과 설명 방식을 입력하세요. 클라우드 모델에도 전달되는 공통 지침이므로 개인 정보는 입력하지 마세요.</p>
+            <textarea id="answer-guidance" name="guidance" rows="10" maxlength="4000" required disabled aria-describedby="answer-guidance-help"></textarea>
+            <details class="prompt-rules">
+              <summary>항상 적용되는 근거·인용 지침 보기</summary>
+              <p id="prompt-evidence-rules" class="source-detail"></p>
+            </details>
+            <div class="actions">
+              <button type="submit" disabled>답변 지침 저장</button>
+              <button id="default-answer-guidance" type="button" class="quiet" disabled>기본 지침 불러오기</button>
+            </div>
+            <p id="answer-prompt-status" class="feedback" role="status"></p>
+          </form>
+        </section>
+        <section class="panel">
+        <h2>검색 색인 조회</h2>
+        <form id="passage-form">
+          <label for="passage-query">색인된 내용 검색</label>
+          <div class="actions">
+            <input id="passage-query" name="q" type="search" maxlength="500" placeholder="예: 단기거주">
+            <button type="submit" class="quiet">자료 조회</button>
+          </div>
+          <p id="passage-status" class="feedback" role="status"></p>
+        </form>
+        <div id="passage-list" class="cards"></div>
+        </section>
+        <section class="panel" aria-labelledby="source-title">
+          <h2 id="source-title">새 자료 추가</h2>
+          <p>원문을 저장한 뒤 본문을 추출합니다. 검토에서 선택한 단락만 검색에 추가됩니다.</p>
+          <form id="source-upload-form">
+            <label for="source-file">원문 파일 (PDF, HWP, HWPX · 최대 20MB)</label>
+            <div class="actions">
+              <input id="source-file" type="file" accept=".pdf,.hwp,.hwpx" required>
+              <button type="submit">원문 저장 및 추출</button>
+            </div>
+            <p id="source-upload-status" class="feedback" role="status"></p>
+          </form>
+          <form id="source-list-form">
+            <label for="source-list">보관한 자료</label>
+            <div class="actions">
+              <select id="source-list" required><option value="">원문을 선택하세요</option></select>
+              <button type="submit" class="quiet">검토 열기</button>
+            </div>
+            <p id="source-list-status" class="feedback" role="status"></p>
+          </form>
+          <form id="source-review-form" class="admin-section" hidden>
+            <h3 id="source-review-title" tabindex="-1"></h3>
+            <a id="source-original" download>보관한 원문 받기</a>
+            <p id="source-warning" class="feedback"></p>
+            <div class="source-metadata">
+              <label>자료 제목<input name="title" maxlength="500" required></label>
+              <label>발행 기관<input name="agency" maxlength="500" required></label>
+              <label class="source-url">공식 원문 주소<input name="url" type="url" maxlength="2000" placeholder="https://" required></label>
+              <label>검색 지역
+                <select name="region" required>
+                  <option value="national">전국 공통</option><option value="gwangmyeong">광명시</option><option value="gongju">공주시</option>
+                </select>
+              </label>
+              <label>자료 유형
+                <select name="kind" required>
+                  <option value="policy">정책</option><option value="facility">시설</option><option value="faq">기관 FAQ</option>
+                  <option value="law">법령</option><option value="interpretation">유권해석</option>
+                </select>
+              </label>
+              <label>확인일<input name="checked_on" type="date" required></label>
+              <label>적용 시작일<input name="valid_from" type="date"></label>
+              <label>적용 종료일<input name="valid_to" type="date"></label>
+            </div>
+            <h4>추출 단락 검토</h4>
+            <p class="source-detail">본문과 원문 위치를 확인하거나 수정한 뒤 추가할 단락만 선택하세요.</p>
+            <div id="source-chunks" class="cards"></div>
+            <button id="apply-new-chunks" type="submit">선택한 단락 색인에 추가</button>
+            <p id="source-review-status" class="feedback" role="status"></p>
+          </form>
+        </section>
+        <details class="panel">
+        <summary>전체 검색 자료 교체 (JSON)</summary>
+        <form id="publish-form">
+          <p>검토가 끝난 전체 자료를 JSON 파일로 올리면 새 색인이 현재 자료를 교체합니다.</p>
+          <label for="corpus">자료집 파일</label>
+          <input id="corpus" type="file" accept=".json,application/json" required>
+          <label class="confirm"><input id="confirm-publish" type="checkbox" required> 현재 검색 자료 전체를 교체합니다.</label>
+          <button type="submit">검증 및 전체 교체</button>
+          <p id="publish-status" class="feedback" role="status"></p>
+        </form>
+        </details>
+    </section>
+  </main>
+  </div>
+</body>
+</html>
