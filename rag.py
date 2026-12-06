@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 from contextlib import closing
 from datetime import date
+from difflib import SequenceMatcher
 import hashlib
 import json
 import math
@@ -43,6 +44,57 @@ LOCAL_REGION_NAMES = {"gwangmyeong": "광명시", "gongju": "공주시"}
 KINDS = ("law", "policy", "faq", "interpretation", "facility")
 RELATIONS = ("legal_basis", "application", "explains", "local_implementation")
 OCCUPATIONAL_PENSION = re.compile(r"(공무원|군인|사학|별정우체국)(?:의)?(?:유족)?연금")
+DISEASE_NAMES = json.loads((Path(__file__).parent / "data/disease-aliases.json").read_text(encoding="utf-8"))
+
+
+def _name_key(text):
+    return re.sub(r"[\s\-‐‑–—]+", "", text.casefold()).replace("’", "'")
+
+
+_ALIASES = {_name_key(name): official for official, aliases in DISEASE_NAMES.items()
+            for name in (official, *aliases)}
+# Prefer the whole name over a shorter overlapping alias. English abbreviations
+# must be complete words, but Korean case particles may immediately follow.
+_NAME_SEPARATOR = r"[\s\-‐‑–—]*"
+_NAME_PATTERNS = sorted(
+    {_NAME_SEPARATOR.join(re.escape(word).replace("’", "['’]") for word in name.split())
+     for official, aliases in DISEASE_NAMES.items() for name in (official, *aliases)},
+    key=len, reverse=True,
+)
+_DISEASE_NAME = re.compile(r"(?<![a-zA-Z0-9가-힣])(?:" + "|".join(_NAME_PATTERNS) + r")(?![a-zA-Z0-9])", re.I)
+_ELIGIBILITY_FOLLOWUP = re.compile(
+    r"(?:(?:그럼|그러면|혹시)\s*)?(?P<name>.+?)(?:은|는|도|이|가)?\s*"
+    r"(?:해당(?:하지\s*않|되|하|돼)|포함(?:되|하|돼)|대상(?:이|인|일|인가))[가-힣\s]*[?.!？]*"
+)
+
+
+def normalize_disease_names(text):
+    return _DISEASE_NAME.sub(lambda m: _ALIASES[_name_key(m[0])], unicodedata.normalize("NFC", text))
+
+
+def disease_followup_subject(question):
+    """Recognize a named disease in a short 'does this qualify too?' question."""
+    text = normalize_disease_names(question).strip()
+    bare = re.sub(r"(?:은|는|도)?[?？]?$", "", text)
+    if bare in DISEASE_NAMES:
+        return bare
+    match = _ELIGIBILITY_FOLLOWUP.fullmatch(text)
+    if not match:
+        return None
+    subject = match["name"].strip()
+    if subject in DISEASE_NAMES or subject.endswith("증후군"):
+        return subject
+    return None
+
+
+def _nearby_syndrome(subject):
+    # Compare the distinctive part of each name, not the shared '증후군' suffix.
+    stem = _name_key(subject).removesuffix("증후군")
+    if len(stem) < 3:
+        return None
+    candidates = {official for alias, official in _ALIASES.items() if alias.endswith("증후군")
+                  and SequenceMatcher(None, stem, alias.removesuffix("증후군")).ratio() >= 0.80}
+    return next(iter(candidates)) if len(candidates) == 1 else None
 PASSAGE_FIELDS = ("id", "title", "agency", "kind", "url", "locator", "region",
                   "checked_on", "valid_from", "valid_to", "body")
 
@@ -218,6 +270,32 @@ def retrieve(db, question, *, region, as_of, models=None, for_model=False):
         AND checked_on <= ? AND (valid_from IS NULL OR valid_from <= ?)
         AND (valid_to IS NULL OR valid_to >= ?)""", (region, as_of, as_of, as_of)
     )}
+    main_question, _, profile_context = question.partition("\n참고 조건:")
+    followup_subject = disease_followup_subject(main_question)
+    subject = followup_subject
+    question = normalize_disease_names(question)
+    named_diseases = {_ALIASES[_name_key(m[0])] for m in _DISEASE_NAME.finditer(main_question)}
+    registration_query = re.search(r"유전(?:학|자)\s*검사|재등록|신규\s*등록|산정특례\s*(?:대상|등록|요건)", main_question)
+    if not subject and len(named_diseases) == 1 and registration_query:
+        subject, = named_diseases
+    if not subject and not named_diseases and registration_query:
+        named_syndrome = re.match(r"^([^?\n]{1,60}?증후군)(?:[은는도이가의]|\s)", main_question.strip())
+        if named_syndrome:
+            subject = named_syndrome[1]
+    linked_rows = rows if subject else None
+    if subject:
+        # Keep the disease's registration criteria as direct evidence. A synonym
+        # reference may explain the name via a graph edge, but cannot prove eligibility.
+        if subject in DISEASE_NAMES:
+            rows = {key: row for key, row in rows.items() if "산정특례" in passage_text(row)
+                    and subject in normalize_disease_names(row["title"])}
+        else:
+            rows = {key: row for key, row in rows.items() if "산정특례" in passage_text(row)
+                    and _name_key(row["title"]).startswith(_name_key(subject))}
+        if followup_subject:
+            question = f"{subject} 산정특례 등록 대상 및 유전자 검사 기준"
+            if profile_context:
+                question += f"\n참고 조건:{profile_context}"
     # An explicitly named occupational survivor pension has its own eligibility rules.
     compact = re.sub(r"\s+", "", question)
     if "유족연금" in compact:
@@ -258,14 +336,15 @@ def retrieve(db, question, *, region, as_of, models=None, for_model=False):
     direct = ranked[:6 if for_model else display_limit]
     related = []
     seen = set(direct)
+    neighbors = rows if linked_rows is None else linked_rows
     for anchor in direct[:display_limit]:
         for edge in db.execute(
             """SELECT * FROM relation WHERE source = ? OR target = ?
             ORDER BY kind, source, target""", (anchor, anchor)
         ):
             neighbor = edge["target"] if edge["source"] == anchor else edge["source"]
-            if neighbor in rows and neighbor not in seen:
-                related.append((rows[neighbor], dict(edge)))
+            if neighbor in neighbors and neighbor not in seen:
+                related.append((neighbors[neighbor], dict(edge)))
                 seen.add(neighbor)
                 if len(related) == 2:
                     return [rows[key] for key in direct], related
@@ -327,12 +406,19 @@ def answer(db_path, question, *, region="national", as_of=None, models=None, sel
         related = [(row, edge) for row, edge in related if row["id"] not in allowed
                    and (edge["source"] in allowed or edge["target"] in allowed)]
 
+    message = ("검토된 기관 자료의 요약입니다. 개별 적용 여부는 담당기관에서 확인하세요."
+               if direct else "현재 색인된 자료에서 질문에 답할 근거를 찾지 못했습니다.")
+    if not direct:
+        subject = disease_followup_subject(question)
+        if subject and subject not in DISEASE_NAMES:
+            nearby = _nearby_syndrome(subject)
+            if nearby:
+                message += f" ‘{nearby}’을 찾으셨나요? 진단서의 병명과 일치하는지 확인해 주세요."
     return {
         "status": "answered" if direct else "insufficient_evidence",
         "as_of": as_of, "region": region, "searched_regions": searched_regions,
         "mode": "semantic" if models else "keyword",
-        "message": ("검토된 기관 자료의 요약입니다. 개별 적용 여부는 담당기관에서 확인하세요."
-                    if direct else "현재 색인된 자료에서 질문에 답할 근거를 찾지 못했습니다."),
+        "message": message,
         "answer": [public_evidence(row) for row in direct],
         "related_evidence": [public_evidence(row) | {"relation": edge} for row, edge in related],
     }

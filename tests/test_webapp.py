@@ -319,6 +319,28 @@ class WebAppTests(unittest.TestCase):
         self.request("POST", history, {"enabled": False, "consent_version": feature["history_consent_version"]}, **member)
         self.assertIsNone(self.request("POST", "/api/v1/ask", followup, **member)[1]["history_topic"])
 
+    def test_disease_followup_carries_the_registration_topic_with_consent(self):
+        member = self.login_web(MEMBER)
+        self.app.index = self.index.with_name("diseases.sqlite3")
+        build_index(SEED.with_name("regional-care-corpus.json"), self.app.index)
+        features = self.request("GET", "/api/v1/me", **member)[1]["features"]
+        self.request("POST", "/api/v1/history",
+                     {"enabled": True, "consent_version": features["history_consent_version"]}, **member)
+        previous = {"question": "산정특례에 유전자 검사가 필수인 병명은?"}
+        current = {"question": "드 랑게 증후군은 해당하지 않나?"}
+        self.request("POST", "/api/v1/ask", previous, **member)
+        self.request("POST", "/api/v1/search-preferences", {"use_search_memory": True}, **member)
+        code, result, _ = self.request("POST", "/api/v1/ask", current, **member)
+        self.assertEqual(code, 200)
+        self.assertIn("유전자 검사", result["history_topic"])
+        self.assertEqual(result["answer"][0]["citation"]["id"], "nhis-genetic-de-lange")
+        self.request("POST", "/api/v1/search-preferences", {"use_search_memory": False}, **member)
+        with patch.object(self.app.history, "recent_topics") as read:
+            result = self.app.ask(current, MEMBER)
+            read.assert_not_called()
+        self.assertIsNone(result["history_topic"])
+        self.assertEqual(result["answer"][0]["citation"]["id"], "nhis-genetic-de-lange")
+
     def test_admin_prompt_is_persistent_and_used_for_new_answers(self):
         member, admin = self.login_web(MEMBER), self.login_web(ADMIN)
         path = "/api/v1/admin/answer-prompt"

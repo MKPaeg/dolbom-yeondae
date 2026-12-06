@@ -163,6 +163,7 @@ class Application:
         grant = self.history.grant(owner)
         preferences = self.memory.search_preferences(owner)
         local_question = question.strip()
+        disease_subject = rag.disease_followup_subject(local_question)
         profile_key = payload.get("care_profile")
         if profile_key is not None:
             if not isinstance(profile_key, str) or not re.fullmatch(r"[0-9a-f]{32}", profile_key):
@@ -179,7 +180,8 @@ class Application:
         if preferences.get("use_search_memory") and len(named_regions) < 2:
             memory = history_topic(question, region, lambda: self.history.recent_topics(owner))
             if memory and len(local_question) + len(memory["topic"]) + 1 <= 500:
-                local_question = f"{memory['topic']} {local_question}"
+                local_question = (f"{disease_subject} {memory['topic']}" if disease_subject
+                                  else f"{memory['topic']} {local_question}")
                 if region == "national":
                     region = memory["region"]
             else:
@@ -193,7 +195,7 @@ class Application:
         question_without_profile = local_question
         profile_region_used = profile_used
         if profile and re.search(r"대상|자격|조건|신청|이용할|받을|해당|맞는|우리 아이|우리 가족|나에게|저에게", question):
-            clues = [profile["diagnosis"]]
+            clues = [] if disease_subject else [profile["diagnosis"]]
             if profile["age"] is not None:
                 clues.append(f"만 {profile['age']}세")
             sex = {"female": "여성", "male": "남성"}.get(profile["sex"])

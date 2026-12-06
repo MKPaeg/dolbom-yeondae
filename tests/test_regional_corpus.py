@@ -6,6 +6,57 @@ from rag import REGIONS, answer, build_index
 
 
 class RegionalCorpusTests(unittest.TestCase):
+    def test_de_lange_names_lead_to_registration_criteria(self):
+        source = Path(__file__).resolve().parents[1] / "data" / "regional-care-corpus.json"
+        with TemporaryDirectory() as tmp:
+            index = Path(tmp) / "criteria.sqlite3"
+            build_index(source, index)
+            for q in ("드 랑게 증후군은 해당하지 않나?", "코넬리아드랑에증후군도 대상인가요?",
+                      "Cornelia de Lange syndrome 산정특례 유전자검사", "CdLS도 해당되나요?",
+                      "Brachmann-de Lange syndrome은 해당되나요?", "BDLS 재등록은 어떻게 되나요?"):
+                with self.subTest(question=q):
+                    result = answer(index, q, region="gongju", as_of="2026-12-07")
+                    item, = result["answer"]
+                    self.assertEqual(item["citation"]["id"], "nhis-genetic-de-lange")
+                    self.assertIn("875행", item["citation"]["locator"])
+                    self.assertEqual(result["related_evidence"][0]["citation"]["id"], "snuh-de-lange-names")
+                    for fact in ("유전학검사가 필수", "만 3세 미만", "장애정도", "정상일 수", "재등록"):
+                        self.assertIn(fact, item["text"])
+            for q in ("랑거 기드온 증후군도 해당되나요?", "랑거 기드온 증후군 산정특례 유전자검사"):
+                self.assertEqual(answer(index, q)["status"], "insufficient_evidence")
+            typo = answer(index, "코넬리야 드랑게 증후군은 해당하지 않나?")
+            self.assertEqual(typo["answer"], [])
+            self.assertIn("‘드 랑즈 증후군’을 찾으셨나요?", typo["message"])
+
+    def test_rare_disease_genetic_registration_criteria(self):
+        source = Path(__file__).resolve().parents[1] / "data" / "regional-care-corpus.json"
+        cases = [
+            ("산정특례에 유전자 검사가 필수인 병명은?", "overview",
+             ("대표", "헌팅톤병", "취약X증후군", "파브리병", "마르팡증후군", "연골무형성증")),
+            ("희귀질환 산정특례 신규 등록 시 유전자검사가 꼭 필요한 질환을 알려주세요.", "overview",
+             ("신규 등록", "필수검사조합")),
+            ("윌슨병은 산정특례 등록에 유전자 검사가 필수인가요?", "wilson",
+             ("반드시 필요한 병은 아닙니다", "특수생화학검사와 임상진단")),
+            ("폐증상을 동반한 낭성 섬유증은 유전자 검사 대신 발한검사로 등록되나요?", "cystic-fibrosis",
+             ("발한검사와 임상진단", "필수는 아닙니다")),
+            ("산정특례 재등록 때도 유전자 검사를 다시 받아야 하나요?", "reregistration",
+             ("5년", "임상소견만으로", "질환마다")),
+        ]
+        with TemporaryDirectory() as tmp:
+            index = Path(tmp) / "criteria.sqlite3"
+            build_index(source, index)
+            for question, name, facts in cases:
+                for region in REGIONS:
+                    with self.subTest(question=question, region=region):
+                        item, = answer(index, question, region=region, as_of="2026-12-07")["answer"]
+                        citation = item["citation"]
+                        self.assertEqual(citation["id"], f"nhis-genetic-{name}")
+                        self.assertEqual(citation["region"], "national")
+                        self.assertEqual(citation["agency"], "국민건강보험공단")
+                        self.assertIn("희귀질환 시트", citation["locator"])
+                        for fact in facts:
+                            self.assertIn(fact, item["text"])
+
     def test_health_insurance_special_copayment_start_dates(self):
         source = Path(__file__).resolve().parents[1] / "data" / "regional-care-corpus.json"
         cases = [

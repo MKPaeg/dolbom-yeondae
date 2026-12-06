@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import json
 import re
 
-from rag import REGIONS
+from rag import DISEASE_NAMES, REGIONS, disease_followup_subject
 
 
 CONSENT_VERSION = "region-preference-v1"
@@ -23,6 +23,15 @@ BENEFICIARY = re.compile(r"(?:가족|아이|자녀|배우자|부모|본인|장�
 
 
 def history_topic(question, current_region, history):
+    if disease_followup_subject(question) in DISEASE_NAMES:
+        # Carry the registration question forward, never the previous disease.
+        latest = next(iter(history()), None)
+        if latest and latest["scope"] == "national" and not latest["ambiguous"]:
+            title = latest["title"] or ""
+            if "산정특례" in title and re.search(r"유전(?:자|학)\s*검사", title):
+                stage = "재등록" if "재등록" in latest["question"] else "등록"
+                return {"topic": f"산정특례 {stage} 유전자 검사 기준", "region": "national"}
+        return None
     reference = REFERENCE.search(question)
     if not reference and not FOLLOWUP_DETAIL.search(question):
         return None
